@@ -72,43 +72,20 @@ final class NetworkDetails {
                          final LossFunction lossFunction,
                          final double lr) {
         final var outputOnLayers = feedForward(inputData);
-        final var deltas = computeDeltas(inputData, outputOnLayers);
-        final var errors = new ArrayList<Matrix>();
-        var indexError = 0;
+        var error = lossFunction.compute(labels, outputOnLayers.get(outputOnLayers.size() - 1));
         for (var index = layers.size() - 1; index >= 0; index--) {
+            final var layer = layers.get(index);
+            final var layerInput = index == 0 ? inputData : outputOnLayers.get(index - 1);
 
-            final var error = computeError(index, labels, outputOnLayers.get(outputOnLayers.size() - 1), errors, indexError - 1, lossFunction);
-            errors.add(error);
+            final var gradient = layer.gradient(outputOnLayers.get(index), error);
+            if (index > 0) {
+                error = layer.error(gradient);
+            }
 
-            final var gradient = layers.get(index).gradient(outputOnLayers.get(index), errors.get(indexError), lr);
-            final var delta = layers.get(index).delta(gradient, deltas.get(index));
-            indexError++;
-
-            layers.get(index).updateWeight(delta);
-            layers.get(index).updateBias(gradient);
+            final var step = gradient.forEach(x -> x * lr);
+            layer.updateWeight(layer.delta(step, layerInput.transpose()));
+            layer.updateBias(step);
         }
-    }
-
-    private List<Matrix> computeDeltas(final Matrix data,
-                                       final List<Matrix> outputOnLayers) {
-        final var deltas = new ArrayList<Matrix>();
-        deltas.add(data.transpose());
-        for (Matrix some : outputOnLayers) {
-            deltas.add(some.transpose());
-        }
-        return deltas;
-    }
-
-    private Matrix computeError(final int index,
-                                final Matrix labels,
-                                final Matrix outputs,
-                                final List<Matrix> computedErrors,
-                                final int j,
-                                final LossFunction lossFunction) {
-        if (index == layers.size() - 1) {
-            return lossFunction.compute(labels, outputs);
-        }
-        return layers.get(index + 1).error(computedErrors.get(j));
     }
 
     void randomize() {

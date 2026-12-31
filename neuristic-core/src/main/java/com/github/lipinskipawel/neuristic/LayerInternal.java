@@ -24,13 +24,10 @@ final class LayerInternal {
                 );
     }
 
-    Matrix gradient(final Matrix outputFromPreviousLayer,
-                    final Matrix error,
-                    final double lr) {
+    Matrix gradient(final Matrix output, final Matrix error) {
         return this.activation
-                .derivative(outputFromPreviousLayer)
-                .multiply(error)
-                .forEach(x -> x * lr);
+                .derivative(output)
+                .multiply(error);
     }
 
     Matrix delta(final Matrix gradient,
@@ -38,10 +35,10 @@ final class LayerInternal {
         return gradient.multiply(deltaValue);
     }
 
-    Matrix error(final Matrix error) {
+    Matrix error(final Matrix gradient) {
         return this.weight
                 .transpose()
-                .multiply(error);
+                .multiply(gradient);
     }
 
     void updateWeight(final Matrix delta) {

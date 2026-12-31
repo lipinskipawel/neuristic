@@ -102,7 +102,7 @@ class NeuralNetworkTest {
         void sillyTest3() {
             final var model = new DeepNeuralNetwork.Builder()
                     .addLayer(new Layer(2, new Tanh()))
-                    .addLayer(new Layer(1, new Relu()))
+                    .addLayer(new Layer(1, new Linear()))
                     .compile()
                     .lossFunction(new MSE())
                     .build();
