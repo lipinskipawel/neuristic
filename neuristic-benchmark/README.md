@@ -1,12 +1,20 @@
 # Benchmark
 
 ## How to run benchmark
-Execute following commands
+Execute following command from the root of the repository
 ```bash
-mvn clean package
+./gradlew :neuristic-benchmark:benchmark
+```
+JMH options can be passed with `--args`, for example to run only selected benchmarks
+```bash
+./gradlew :neuristic-benchmark:benchmark --args="-f 1 transpose"
+```
+Alternatively, build the self-contained jar and run it directly
+```bash
+./gradlew :neuristic-benchmark:benchmarksJar
 ```
 ```bash
-java -jar target/benchmarks.jar
+java -jar neuristic-benchmark/build/libs/benchmarks.jar
 ```
 ## Results
 |SimpleMatrix          |Score    |Units|
