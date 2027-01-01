@@ -9,4 +9,8 @@ abstract public class ActivationFunction {
 
     abstract public Matrix derivative(final Matrix matrix);
 
+    public Matrix gradient(final Matrix output, final Matrix error) {
+        return derivative(output).multiply(error);
+    }
+
 }

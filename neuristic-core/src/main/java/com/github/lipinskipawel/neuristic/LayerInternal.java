@@ -25,9 +25,7 @@ final class LayerInternal {
     }
 
     Matrix gradient(final Matrix output, final Matrix error) {
-        return this.activation
-                .derivative(output)
-                .multiply(error);
+        return this.activation.gradient(output, error);
     }
 
     Matrix delta(final Matrix gradient,

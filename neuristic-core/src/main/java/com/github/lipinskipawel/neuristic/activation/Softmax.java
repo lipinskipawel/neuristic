@@ -40,4 +40,19 @@ final public class Softmax extends ActivationFunction {
         }
         return Matrix.of(output);
     }
+
+    @Override
+    public Matrix gradient(final Matrix output, final Matrix error) {
+        final var outputs = output.rawData();
+        final var errors = error.rawData();
+        var weightedError = 0.0;
+        for (int i = 0; i < outputs.length; i++) {
+            weightedError += outputs[i][0] * errors[i][0];
+        }
+        final var result = new double[outputs.length];
+        for (int i = 0; i < outputs.length; i++) {
+            result[i] = outputs[i][0] * (errors[i][0] - weightedError);
+        }
+        return Matrix.of(result);
+    }
 }

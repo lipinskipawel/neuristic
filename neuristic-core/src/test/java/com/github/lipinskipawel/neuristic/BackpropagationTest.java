@@ -4,6 +4,7 @@ import com.github.lipinskipawel.neuristic.activation.ActivationFunction;
 import com.github.lipinskipawel.neuristic.activation.Linear;
 import com.github.lipinskipawel.neuristic.activation.Relu;
 import com.github.lipinskipawel.neuristic.activation.Sigmoid;
+import com.github.lipinskipawel.neuristic.activation.Softmax;
 import com.github.lipinskipawel.neuristic.activation.Tanh;
 import com.github.lipinskipawel.neuristic.lossfunction.MSE;
 import org.assertj.core.api.Assertions;
@@ -47,6 +48,18 @@ class BackpropagationTest {
     @DisplayName("relu hidden layers")
     void relu() {
         assertGradients(new Relu(), new Relu(), new Sigmoid());
+    }
+
+    @Test
+    @DisplayName("softmax output layer")
+    void softmaxOutput() {
+        assertGradients(new Tanh(), new Tanh(), new Softmax());
+    }
+
+    @Test
+    @DisplayName("softmax hidden layer")
+    void softmaxHidden() {
+        assertGradients(new Tanh(), new Softmax(), new Linear());
     }
 
     private static void assertGradients(final ActivationFunction... activations) {
