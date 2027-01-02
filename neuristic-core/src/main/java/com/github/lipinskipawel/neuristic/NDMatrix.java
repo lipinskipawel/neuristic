@@ -59,66 +59,36 @@ public final class NDMatrix {
         if (shapesAreCoolForElementWiseOperation(another)) {
             return elementWiseMultiply(another);
         }
-        var result = new double[this.shape[0] * another.shape[1]];
-        for (int number = 0; number < another.shape[0]; number++) {
-            final var a = computePseudoCModelForGivenRow(another, number);
-            result = add(result, a);
+        if (shape[1] != another.shape[0]) {
+            return throwExceptionNotTheSameSize(another, "multiply");
         }
-        return NDMatrix.fromCModel(result, this.shape[0]);
+
+        final var rows = shape[0];
+        final var columns = another.shape[1];
+        final var inner = shape[1];
+        final var resultCModel = new double[rows * columns];
+        final var resultFModel = new double[rows * columns];
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                double sum = 0;
+                for (int k = 0; k < inner; k++) {
+                    sum += cModel[row * inner + k] * another.fModel[column * inner + k];
+                }
+                resultCModel[row * columns + column] = sum;
+                resultFModel[column * rows + row] = sum;
+            }
+        }
+        return new NDMatrix(resultCModel, resultFModel, new int[]{rows, columns});
     }
 
     private NDMatrix elementWiseMultiply(final NDMatrix another) {
-        final var resultCModel = cModel();
-        final var resultFModel = fModel();
+        final var resultCModel = new double[cModel.length];
+        final var resultFModel = new double[fModel.length];
         for (int i = 0; i < resultCModel.length; i++) {
-            resultCModel[i] = this.cModel()[i] * another.cModel()[i];
-            resultFModel[i] = this.fModel()[i] * another.fModel()[i];
+            resultCModel[i] = cModel[i] * another.cModel[i];
+            resultFModel[i] = fModel[i] * another.fModel[i];
         }
         return new NDMatrix(resultCModel, resultFModel, this.shape);
-    }
-
-    private double[] add(final double[] first,
-                         final double[] second) {
-        final var result = new double[first.length];
-        for (int i = 0; i < first.length; i++) {
-            result[i] = first[i] + second[i];
-        }
-        return result;
-    }
-
-    private double[] computePseudoCModelForGivenRow(final NDMatrix another,
-                                                    final int factorOrARowNumber) {
-        var pseudoResult = new double[this.shape[0] * another.shape[1]];
-
-        var indexForAGivenCycle = 0 + factorOrARowNumber;
-        var miniCycleCounter = 0;
-        var lengthOfCycle = another.shape[1];
-
-        //        while (indexIteration != another.shape[0]) {
-        for (int index = 0; index < pseudoResult.length; index++) {
-            if (miniCycleCounter < lengthOfCycle) {
-                miniCycleCounter++;
-            } else {
-                indexForAGivenCycle = indexForAGivenCycle + another.shape[0];
-                miniCycleCounter = 1;
-            }
-            pseudoResult[index] = this.cModel()[indexForAGivenCycle];
-        }
-
-        var lengthOfTheCycle = another.shape[1];
-        var numberInTheCycle = 0;
-        var magicIndex = -another.shape[0] + factorOrARowNumber;
-        for (int index = 0; index < pseudoResult.length; index++) {
-            if (numberInTheCycle < lengthOfTheCycle) {
-                magicIndex = magicIndex + another.shape[0];
-                numberInTheCycle++;
-            } else {
-                magicIndex = 0 + factorOrARowNumber;
-                numberInTheCycle = 1;
-            }
-            pseudoResult[index] = pseudoResult[index] * another.fModel()[magicIndex];
-        }
-        return pseudoResult;
     }
 
     public NDMatrix add(final NDMatrix another) {

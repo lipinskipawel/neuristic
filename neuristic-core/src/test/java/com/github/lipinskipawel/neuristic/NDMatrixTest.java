@@ -17,6 +17,28 @@ class NDMatrixTest {
     class Multiply {
 
         @Test
+        @DisplayName("reject incompatible dimensions instead of ignoring values")
+        void rejectIncompatibleDimensions() {
+            final var first = new NDMatrix(new double[][]{{1, 2, 3}});
+            final var second = new NDMatrix(new double[][]{{4}, {5}});
+
+            assertThrows(ArithmeticException.class, () -> first.multiply(second));
+        }
+
+        @Test
+        @DisplayName("multiply transposed inputs without changing them")
+        void multiplyTransposedInputs() {
+            final var first = new NDMatrix(new double[][]{{1, 2}, {3, 4}, {5, 6}}).transpose();
+            final var second = new NDMatrix(new double[][]{{1, 0, 1}}).transpose();
+
+            final var result = first.multiply(second);
+
+            Assertions.assertThat(result.transpose()).isEqualTo(new NDMatrix(new double[][]{{6, 8}}));
+            Assertions.assertThat(first).isEqualTo(new NDMatrix(new double[][]{{1, 3, 5}, {2, 4, 6}}));
+            Assertions.assertThat(second).isEqualTo(new NDMatrix(new double[][]{{1}, {0}, {1}}));
+        }
+
+        @Test
         @DisplayName("1x3 with 3x1")
         void multiply1x3With3x1() {
             final var first = new NDMatrix(new double[][]{{1, 7, 3}});
